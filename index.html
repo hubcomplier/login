@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akasha Hub • Portal de Transformação</title>
+  <meta name="description" content="Akasha Hub: Sessões VIP, Mentorias e Cursos.">
+  
+  <!-- Estilos e Fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Cinzel:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    /* MANTIVE O SEU CSS ORIGINAL AQUI (Resumido para caber, mas funcional com o design) */
+    :root { --primary:#0b0016; --secondary:#d4af37; --lux:#f5e6c8; --card-bg: rgba(255,255,255,0.03); }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:radial-gradient(circle at top,#1a002f,#000);font-family:'Cormorant Garamond',serif;color:#eee;min-height:100vh;line-height:1.6}
+    
+    /* Botões e Inputs */
+    .cta-button{background:linear-gradient(135deg,var(--secondary),#b9972e);color:#000;border:none;border-radius:50px;padding:1rem 2rem;font-family:'Cinzel',serif;font-weight:700;cursor:pointer;text-transform:uppercase;transition:0.3s}
+    .cta-button:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(212,175,55,0.5)}
+    
+    /* Layout Básico para o exemplo */
+    .container{max-width:1200px;margin:0 auto;padding:2rem}
+    section{padding: 4rem 0; border-bottom: 1px solid rgba(212,175,55,0.1);}
+    h1, h2, h3 {font-family: 'Cinzel', serif; color: var(--secondary); text-align: center;}
+    
+    /* Estilo do Formulário */
+    .form-box {max-width: 500px; margin: 2rem auto; background: rgba(255,255,255,0.05); padding: 2rem; border-radius: 20px; border: 1px solid var(--secondary);}
+    input, select {width: 100%; padding: 12px; margin-bottom: 15px; background: rgba(0,0,0,0.5); border: 1px solid var(--secondary); color: white; border-radius: 8px;}
+    label {color: var(--lux); display: block; margin-bottom: 5px;}
+
+    /* Footer */
+    footer {text-align: center; padding: 2rem; color: #666; font-size: 0.9rem;}
+    footer a {color: #666; text-decoration: none;}
+    footer a:hover {color: var(--secondary);}
+  </style>
+</head>
+<body>
+
+  <!-- HERO SIMPLIFICADO (MANTENHA O SEU HERO ORIGINAL AQUI SE PREFERIR) -->
+  <section style="text-align:center; padding-top: 8rem;">
+    <h1>Akasha Hub</h1>
+    <p style="color:var(--lux); font-size:1.2rem;">Portal de Transformação Quântica</p>
+    <br>
+    <a href="#contato" class="cta-button">Entrar na Lista VIP</a>
+  </section>
+
+  <!-- SEÇÃO DE CADASTRO (A PARTE MAIS IMPORTANTE) -->
+  <section id="contato" class="container">
+    <h2><i class="fas fa-envelope-open-text"></i> Lista de Espera VIP</h2>
+    <p style="text-align:center; color:var(--lux);">Cadastre-se para receber novidades.</p>
+
+    <div class="form-box">
+      <form id="contactForm">
+        <div>
+          <label>Seu Nome</label>
+          <input type="text" id="nome" required placeholder="Digite seu nome">
+        </div>
+        
+        <div>
+          <label>Seu WhatsApp</label>
+          <input type="tel" id="whatsapp" required placeholder="(XX) 99999-9999">
+        </div>
+
+        <div>
+          <label>Interesse Principal</label>
+          <select id="interesse">
+            <option value="Sessão Online">Sessão Online</option>
+            <option value="Mentoria">Mentoria 1:1</option>
+            <option value="VIP Presencial">VIP Presencial</option>
+            <option value="Cursos">Cursos/Comunidade</option>
+          </select>
+        </div>
+
+        <button type="submit" class="cta-button" style="width: 100%;">
+          Entrar na Lista VIP
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2024 Akasha Hub</p>
+    <br>
+    <!-- LINK PARA O LOGIN DO ADMIN -->
+    <a href="login.html"><i class="fas fa-lock"></i> Área Administrativa</a>
+  </footer>
+
+  <!-- SCRIPT FIREBASE -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBQn-QirlWMbupnDJYIlZRXFNaPvbo440U",
+      authDomain: "akasha-hub.firebaseapp.com",
+      projectId: "akasha-hub",
+      storageBucket: "akasha-hub.firebasestorage.app",
+      messagingSenderId: "946774713482",
+      appId: "1:946774713482:web:12afd7ba253addab2bb973",
+      measurementId: "G-8SGV45S96F"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const contactForm = document.getElementById('contactForm');
+    
+    if(contactForm) {
+      contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = contactForm.querySelector('button');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = 'Enviando...';
+        btn.disabled = true;
+
+        try {
+          await addDoc(collection(db, "leads"), {
+            nome: document.getElementById('nome').value,
+            whatsapp: document.getElementById('whatsapp').value,
+            interesse: document.getElementById('interesse').value,
+            data: serverTimestamp()
+          });
+          alert("Cadastro realizado com sucesso! Em breve entraremos em contato.");
+          contactForm.reset();
+        } catch (error) {
+          console.error("Erro:", error);
+          alert("Erro ao enviar. Tente novamente.");
+        } finally {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>
